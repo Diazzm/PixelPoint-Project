@@ -12,6 +12,14 @@ import java.util.Scanner;
 
 public class PixelPointProject {
     static Scanner sc = new Scanner(System.in);
+    // Arreglos del inventario
+    static String[] nombres = new String[50];
+    static String[] plataformas = new String[50];
+    static double[] precios = new double[50];
+    static double[] tarifas = new double[50];
+    static int[] cantidades = new int[50];
+    static int totalJuegos = 0;
+
     public static void main(String[] args) {
         int opcion = 0;
         do {
@@ -26,7 +34,7 @@ public class PixelPointProject {
             opcion = leerEntero("Seleccione una opcion: ");
             switch (opcion) {
                 case 1:
-                    System.out.println("Opcion pendiente de desarrollo");
+                    menuInventario();
                     break;
                 case 2:
                     System.out.println("Opcion pendiente de desarrollo");
@@ -88,6 +96,166 @@ public class PixelPointProject {
             precio = leerDecimal(mensaje);
         }
         return precio;
+    }
+
+    static void menuInventario() {
+        int opcion = 0;
+        do {
+            System.out.println("\n=== INVENTARIO ===");
+            System.out.println("1. Registrar videojuego");
+            System.out.println("2. Mostrar videojuegos");
+            System.out.println("3. Buscar videojuego");
+            System.out.println("4. Actualizar precios");
+            System.out.println("5. Agregar existencias");
+            System.out.println("6. Regresar");
+            opcion = leerEntero("Seleccione una opcion: ");
+            switch (opcion) {
+                case 1:
+                    registrarVideojuego();
+                    break;
+                case 2:
+                    mostrarVideojuegos();
+                    break;
+                case 3:
+                    buscarVideojuego();
+                    break;
+                case 4:
+                    actualizarPrecio();
+                    break;
+                case 5:
+                    agregarExistencias();
+                    break;
+                case 6:
+                    System.out.println("Regresando al menu principal");
+                    break;
+                default:
+                    System.out.println("Opcion invalida");
+                    break;
+            }
+        } while (opcion != 6);
+    }
+
+    static void registrarVideojuego() {
+        System.out.println("\n=== REGISTRO DE VIDEOJUEGOS ===");
+        if (totalJuegos == nombres.length) {
+            System.out.println("El inventario esta lleno");
+            return;
+        }
+        String nombre = leerTexto("Nombre: ");
+        String plataforma = leerTexto("Plataforma: ");
+        // Revisar si ya existe el juego
+        for (int i = 0; i < totalJuegos; i++) {
+            if (nombres[i].equalsIgnoreCase(nombre) && plataformas[i].equalsIgnoreCase(plataforma)) {
+                System.out.println("Este videojuego ya esta registrado");
+                return;
+            }
+        }
+        double precio = leerPrecio("Precio de venta L. ");
+        double tarifa = leerPrecio("Precio de alquiler por dia L. ");
+        int cantidad = leerEntero("Cantidad disponible: ");
+        while (cantidad < 0) {
+            System.out.println("La cantidad no puede ser negativa");
+            cantidad = leerEntero("Cantidad disponible: ");
+        }
+        nombres[totalJuegos] = nombre;
+        plataformas[totalJuegos] = plataforma;
+        precios[totalJuegos] = precio;
+        tarifas[totalJuegos] = tarifa;
+        cantidades[totalJuegos] = cantidad;
+        totalJuegos++;
+        System.out.println("Videojuego registrado correctamente");
+    }
+
+    static void mostrarVideojuegos() {
+        System.out.println("\n=== VIDEOJUEGOS REGISTRADOS ===");
+        if (totalJuegos == 0) {
+            System.out.println("No hay videojuegos registrados");
+        } else {
+            for (int i = 0; i < totalJuegos; i++) {
+                mostrarDatos(i);
+            }
+            System.out.printf("Total de titulos: %d%n", totalJuegos);
+        }
+    }
+
+    static void mostrarDatos(int i) {
+        System.out.println("------------------------------");
+        System.out.printf("Codigo: %d%n", i + 1);
+        System.out.println("Nombre: " + nombres[i]);
+        System.out.println("Plataforma: " + plataformas[i]);
+        System.out.printf("Precio de venta: L. %.2f%n", precios[i]);
+        System.out.printf("Alquiler por dia: L. %.2f%n", tarifas[i]);
+        System.out.printf("Unidades disponibles: %d%n", cantidades[i]);
+        if (cantidades[i] == 0) {
+            System.out.println("Estado: Agotado");
+        } else {
+            System.out.println("Estado: Disponible");
+        }
+    }
+
+    static void buscarVideojuego() {
+        if (totalJuegos == 0) {
+            System.out.println("No hay videojuegos registrados");
+            return;
+        }
+        String nombre = leerTexto("Nombre a buscar: ");
+        int encontrados = 0;
+        for (int i = 0; i < totalJuegos; i++) {
+            if (nombres[i].equalsIgnoreCase(nombre)) {
+                mostrarDatos(i);
+                encontrados++;
+            }
+        }
+        if (encontrados == 0) {
+            System.out.println("No se encontro el videojuego");
+        }
+    }
+
+    // Restamos 1 al codigo para obtener la posicion
+    static int seleccionarJuego() {
+        if (totalJuegos == 0) {
+            System.out.println("No hay videojuegos registrados");
+            return -1;
+        }
+        for (int i = 0; i < totalJuegos; i++) {
+            System.out.printf("%d. %s (%s) - %d unidades%n", i + 1, nombres[i], plataformas[i], cantidades[i]);
+        }
+        int codigo = leerEntero("Codigo del videojuego (0 para cancelar): ");
+        if (codigo == 0) {
+            return -1;
+        }
+        if (codigo < 1 || codigo > totalJuegos) {
+            System.out.println("Codigo invalido");
+            return -1;
+        }
+        return codigo - 1;
+    }
+
+    static void actualizarPrecio() {
+        int i = seleccionarJuego();
+        if (i == -1) {
+            return;
+        }
+        mostrarDatos(i);
+        double precio = leerPrecio("Nuevo precio de venta L. ");
+        double tarifa = leerPrecio("Nueva tarifa diaria L. ");
+        precios[i] = precio;
+        tarifas[i] = tarifa;
+        System.out.println("Precios actualizados");
+    }
+
+    static void agregarExistencias() {
+        int i = seleccionarJuego();
+        if (i == -1) {
+            return;
+        }
+        int cantidad = leerEntero("Unidades a agregar: ");
+        if (cantidad <= 0 || cantidad > Integer.MAX_VALUE - cantidades[i]) {
+            System.out.println("Cantidad invalida");
+        } else {
+            cantidades[i] += cantidad;
+            System.out.printf("Existencias actuales: %d%n", cantidades[i]);
+        }
     }
 
 }//Fin Class
