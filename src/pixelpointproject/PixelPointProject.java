@@ -9,6 +9,7 @@ package pixelpointproject;
  * @author sebas
  */
 import java.util.Scanner;
+import java.time.LocalDate;
 
 public class PixelPointProject {
     static Scanner sc = new Scanner(System.in);
@@ -19,6 +20,13 @@ public class PixelPointProject {
     static double[] tarifas = new double[50];
     static int[] cantidades = new int[50];
     static int totalJuegos = 0;
+
+    // Datos de ventas
+    static int[] juegoVenta = new int[200];
+    static int[] unidadesVenta = new int[200];
+    static double[] montoVenta = new double[200];
+    static LocalDate[] fechaVenta = new LocalDate[200];
+    static int totalVentas = 0;
 
     public static void main(String[] args) {
         int opcion = 0;
@@ -37,7 +45,7 @@ public class PixelPointProject {
                     menuInventario();
                     break;
                 case 2:
-                    System.out.println("Opcion pendiente de desarrollo");
+                    menuVentas();
                     break;
                 case 3:
                     System.out.println("Opcion pendiente de desarrollo");
@@ -256,6 +264,110 @@ public class PixelPointProject {
             cantidades[i] += cantidad;
             System.out.printf("Existencias actuales: %d%n", cantidades[i]);
         }
+    }
+
+    static void menuVentas() {
+        int opcion = 0;
+        do {
+            System.out.println("\n=== COMPRAS Y VENTAS ===");
+            System.out.println("1. Realizar venta");
+            System.out.println("2. Historial de ventas");
+            System.out.println("3. Total de ingresos por ventas");
+            System.out.println("4. Regresar");
+            opcion = leerEntero("Seleccione una opcion: ");
+            switch (opcion) {
+                case 1:
+                    realizarVenta();
+                    break;
+                case 2:
+                    historialVentas();
+                    break;
+                case 3:
+                    totalIngresos();
+                    break;
+                case 4:
+                    System.out.println("Regresando al menu principal");
+                    break;
+                default:
+                    System.out.println("Opcion invalida");
+                    break;
+            }
+        } while (opcion != 4);
+    }
+
+    static void realizarVenta() {
+        System.out.println("\n=== NUEVA VENTA ===");
+        if (totalVentas == juegoVenta.length) {
+            System.out.println("Historial de ventas lleno");
+            return;
+        }
+        int i = seleccionarJuego();
+        if (i == -1) {
+            return;
+        }
+        if (cantidades[i] == 0) {
+            System.out.println("Videojuego agotado");
+            return;
+        }
+        int cantidad = leerEntero("Cantidad a comprar: ");
+        if (cantidad <= 0 || cantidad > cantidades[i]) {
+            System.out.println("Cantidad invalida o existencias insuficientes");
+            return;
+        }
+        double total = precios[i] * cantidad;
+        if (!Double.isFinite(total)) {
+            System.out.println("Monto fuera de rango");
+            return;
+        }
+        System.out.println("Videojuego: " + nombres[i]);
+        System.out.printf("Precio unitario: L. %.2f%n", precios[i]);
+        System.out.printf("Cantidad: %d%n", cantidad);
+        System.out.printf("Total a pagar: L. %.2f%n", total);
+        int respuesta = leerEntero("Confirmar venta (1 = Si, otro = No): ");
+        if (respuesta == 1) {
+            // Guardar los datos de la venta
+            juegoVenta[totalVentas] = i;
+            unidadesVenta[totalVentas] = cantidad;
+            montoVenta[totalVentas] = total;
+            fechaVenta[totalVentas] = LocalDate.now();
+            cantidades[i] -= cantidad;
+            totalVentas++;
+            System.out.println("Venta realizada correctamente");
+            System.out.printf("Numero de venta: %d%n", totalVentas);
+        } else {
+            System.out.println("Venta cancelada");
+        }
+    }
+
+    static void historialVentas() {
+        System.out.println("\n=== HISTORIAL DE VENTAS ===");
+        if (totalVentas == 0) {
+            System.out.println("No hay ventas registradas");
+        } else {
+            for (int i = 0; i < totalVentas; i++) {
+                int juego = juegoVenta[i];
+                System.out.println("------------------------------");
+                System.out.printf("Venta numero: %d%n", i + 1);
+                System.out.println("Fecha: " + fechaVenta[i]);
+                System.out.println("Videojuego: " + nombres[juego]);
+                System.out.println("Plataforma: " + plataformas[juego]);
+                System.out.printf("Unidades: %d%n", unidadesVenta[i]);
+                System.out.printf("Total: L. %.2f%n", montoVenta[i]);
+            }
+        }
+    }
+
+    static void totalIngresos() {
+        double ingresos = 0;
+        long unidades = 0;
+        for (int i = 0; i < totalVentas; i++) {
+            ingresos += montoVenta[i];
+            unidades += unidadesVenta[i];
+        }
+        System.out.println("\n=== RESUMEN DE VENTAS ===");
+        System.out.printf("Ventas realizadas: %d%n", totalVentas);
+        System.out.printf("Unidades vendidas: %d%n", unidades);
+        System.out.printf("Ingresos: L. %.2f%n", ingresos);
     }
 
 }//Fin Class
