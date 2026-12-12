@@ -28,6 +28,17 @@ public class PixelPointProject {
     static LocalDate[] fechaVenta = new LocalDate[200];
     static int totalVentas = 0;
 
+    // Datos de alquileres
+    static int[] juegoAlquiler = new int[200];
+    static String[] clientes = new String[200];
+    static int[] diasAlquiler = new int[200];
+    static double[] montoAlquiler = new double[200];
+    static LocalDate[] fechaAlquiler = new LocalDate[200];
+    static LocalDate[] fechaLimite = new LocalDate[200];
+    static LocalDate[] fechaDevolucion = new LocalDate[200];
+    static boolean[] activo = new boolean[200];
+    static int totalAlquileres = 0;
+
     public static void main(String[] args) {
         int opcion = 0;
         do {
@@ -48,7 +59,7 @@ public class PixelPointProject {
                     menuVentas();
                     break;
                 case 3:
-                    System.out.println("Opcion pendiente de desarrollo");
+                    menuAlquileres();
                     break;
                 case 4:
                     System.out.println("Gracias por utilizar PixelPoint");
@@ -370,4 +381,185 @@ public class PixelPointProject {
         System.out.printf("Ingresos: L. %.2f%n", ingresos);
     }
 
+    static void menuAlquileres() {
+        int opcion = 0;
+        do {
+            System.out.println("\n=== ALQUILER DE VIDEOJUEGOS ===");
+            System.out.println("1. Alquilar videojuego");
+            System.out.println("2. Devolver videojuego");
+            System.out.println("3. Mostrar alquileres activos");
+            System.out.println("4. Historial de alquileres");
+            System.out.println("5. Regresar");
+            opcion = leerEntero("Seleccione una opcion: ");
+            switch (opcion) {
+                case 1:
+                    alquilarVideojuego();
+                    break;
+                case 2:
+                    devolverVideojuego();
+                    break;
+                case 3:
+                    mostrarAlquileres();
+                    break;
+                case 4:
+                    historialAlquileres();
+                    break;
+                case 5:
+                    System.out.println("Regresando al menu principal");
+                    break;
+                default:
+                    System.out.println("Opcion invalida");
+                    break;
+            }
+        } while (opcion != 5);
+    }
+
+    static void alquilarVideojuego() {
+        System.out.println("\n=== NUEVO ALQUILER ===");
+        if (totalAlquileres == juegoAlquiler.length) {
+            System.out.println("Historial de alquileres lleno");
+            return;
+        }
+        int i = seleccionarJuego();
+        if (i == -1) {
+            return;
+        }
+        if (cantidades[i] == 0) {
+            System.out.println("No hay unidades disponibles");
+            return;
+        }
+        String cliente = leerTexto("Nombre del cliente: ");
+        int dias = leerEntero("Dias de alquiler: ");
+        while (dias <= 0) {
+            System.out.println("Debe alquilar al menos un dia");
+            dias = leerEntero("Dias de alquiler: ");
+        }
+        double total = tarifas[i] * dias;
+        if (!Double.isFinite(total)) {
+            System.out.println("Monto fuera de rango");
+            return;
+        }
+        // Fecha de entrega del juego
+        LocalDate hoy = LocalDate.now();
+        LocalDate limite = hoy.plusDays(dias);
+        System.out.println("Cliente: " + cliente);
+        System.out.println("Videojuego: " + nombres[i]);
+        System.out.printf("Tarifa diaria: L. %.2f%n", tarifas[i]);
+        System.out.printf("Total a pagar: L. %.2f%n", total);
+        System.out.println("Fecha de alquiler: " + hoy);
+        System.out.println("Fecha limite: " + limite);
+        int respuesta = leerEntero("Confirmar alquiler (1 = Si, otro = No): ");
+        if (respuesta == 1) {
+            juegoAlquiler[totalAlquileres] = i;
+            clientes[totalAlquileres] = cliente;
+            diasAlquiler[totalAlquileres] = dias;
+            montoAlquiler[totalAlquileres] = total;
+            fechaAlquiler[totalAlquileres] = hoy;
+            fechaLimite[totalAlquileres] = limite;
+            activo[totalAlquileres] = true;
+            cantidades[i]--;
+            totalAlquileres++;
+            System.out.printf("Alquiler registrado. Codigo: %d%n", totalAlquileres);
+        } else {
+            System.out.println("Alquiler cancelado");
+        }
+    }
+
+    static void mostrarDetalleAlquiler(int i) {
+        int juego = juegoAlquiler[i];
+        System.out.println("------------------------------");
+        System.out.printf("Codigo de alquiler: %d%n", i + 1);
+        System.out.println("Cliente: " + clientes[i]);
+        System.out.println("Videojuego: " + nombres[juego]);
+        System.out.println("Plataforma: " + plataformas[juego]);
+        System.out.printf("Dias contratados: %d%n", diasAlquiler[i]);
+        System.out.printf("Monto: L. %.2f%n", montoAlquiler[i]);
+        System.out.println("Fecha de alquiler: " + fechaAlquiler[i]);
+        System.out.println("Fecha limite: " + fechaLimite[i]);
+        if (activo[i]) {
+            if (LocalDate.now().isAfter(fechaLimite[i])) {
+                System.out.println("Estado: Vencido");
+            } else {
+                System.out.println("Estado: Activo");
+            }
+        } else {
+            System.out.println("Estado: Devuelto");
+            System.out.println("Fecha de devolucion: " + fechaDevolucion[i]);
+        }
+    }
+
+    static void mostrarAlquileres() {
+        System.out.println("\n=== ALQUILERES ACTIVOS ===");
+        int contador = 0;
+        for (int i = 0; i < totalAlquileres; i++) {
+            if (activo[i]) {
+                mostrarDetalleAlquiler(i);
+                contador++;
+            }
+        }
+        if (contador == 0) {
+            System.out.println("No hay alquileres activos");
+        }
+        System.out.printf("Total activos: %d%n", contador);
+    }
+
+    static void devolverVideojuego() {
+        int pendientes = 0;
+        for (int i = 0; i < totalAlquileres; i++) {
+            if (activo[i]) {
+                pendientes++;
+            }
+        }
+        if (pendientes == 0) {
+            System.out.println("No hay devoluciones pendientes");
+            return;
+        }
+        mostrarAlquileres();
+        int codigo = leerEntero("Codigo de alquiler (0 para cancelar): ");
+        if (codigo == 0) {
+            return;
+        }
+        if (codigo < 1 || codigo > totalAlquileres) {
+            System.out.println("Codigo invalido");
+            return;
+        }
+        int i = codigo - 1;
+        if (!activo[i]) {
+            System.out.println("Este alquiler ya fue devuelto");
+            return;
+        }
+        int juego = juegoAlquiler[i];
+        if (cantidades[juego] == Integer.MAX_VALUE) {
+            System.out.println("No hay capacidad para registrar otra unidad");
+            return;
+        }
+        int respuesta = leerEntero("Confirmar devolucion (1 = Si, otro = No): ");
+        if (respuesta == 1) {
+            fechaDevolucion[i] = LocalDate.now();
+            activo[i] = false;
+            cantidades[juego]++;
+            if (fechaDevolucion[i].isAfter(fechaLimite[i])) {
+                System.out.println("El videojuego fue devuelto fuera de plazo");
+            }
+            System.out.println("Devolucion registrada correctamente");
+            System.out.printf("Unidades disponibles: %d%n", cantidades[juego]);
+        } else {
+            System.out.println("Devolucion cancelada");
+        }
+    }
+
+    static void historialAlquileres() {
+        System.out.println("\n=== HISTORIAL DE ALQUILERES ===");
+        double ingresos = 0;
+        if (totalAlquileres == 0) {
+            System.out.println("No hay alquileres registrados");
+        } else {
+            for (int i = 0; i < totalAlquileres; i++) {
+                mostrarDetalleAlquiler(i);
+                ingresos += montoAlquiler[i];
+            }
+            System.out.printf("Total de alquileres: %d%n", totalAlquileres);
+            System.out.printf("Ingresos por alquiler: L. %.2f%n", ingresos);
+        }
+    }
 }//Fin Class
